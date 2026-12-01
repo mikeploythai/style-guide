@@ -5,6 +5,7 @@ import type { OxlintConfig } from "oxlint";
 import antiSlop from "ultracite/oxlint/anti-slop";
 import core from "ultracite/oxlint/core";
 import { jsPluginSettings, selectJsPlugins } from "ultracite/oxlint/js-plugins";
+import nextJs from "ultracite/oxlint/next";
 import react from "ultracite/oxlint/react";
 import shadcn from "ultracite/oxlint/shadcn";
 import tanstackRules from "ultracite/oxlint/tanstack";
@@ -65,6 +66,7 @@ const withOwnJsPlugins = <T extends OxlintConfig>(preset: T): T => ({
 const reactDoctor = withOwnJsPlugins(selectJsPlugins(["react-doctor"]));
 
 interface LintOptions {
+  next?: boolean;
   tanstack?: boolean;
 }
 
@@ -73,10 +75,14 @@ type LintConfig = OxlintConfig & {
   rules: NonNullable<OxlintConfig["rules"]>;
 };
 
-const lint = ({ tanstack = false }: LintOptions = {}): LintConfig => ({
+const lint = ({
+  next = false,
+  tanstack = false,
+}: LintOptions = {}): LintConfig => ({
   extends: [
     core,
     react,
+    ...(next ? [nextJs] : []),
     reactDoctor,
     antiSlop,
     withOwnJsPlugins(shadcn),
