@@ -5,7 +5,7 @@ import type { OxlintConfig } from "oxlint";
 import antiSlop from "ultracite/oxlint/anti-slop";
 import core from "ultracite/oxlint/core";
 import { jsPluginSettings, selectJsPlugins } from "ultracite/oxlint/js-plugins";
-import nextRules from "ultracite/oxlint/next";
+import nextJs from "ultracite/oxlint/next";
 import react from "ultracite/oxlint/react";
 import shadcn from "ultracite/oxlint/shadcn";
 import tanstackRules from "ultracite/oxlint/tanstack";
@@ -82,7 +82,7 @@ const lint = ({
   extends: [
     core,
     react,
-    ...(next ? [nextRules] : []),
+    ...(next ? [nextJs] : []),
     reactDoctor,
     antiSlop,
     withOwnJsPlugins(shadcn),
