@@ -1,6 +1,6 @@
 {
   "name": "@mikeploythai/style-guide",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "My personal Oxlint, Oxfmt, and TypeScript configurations.",
   "license": "MIT",
   "repository": {
