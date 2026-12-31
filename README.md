@@ -16,6 +16,19 @@ export default defineConfig(lint());
 
 Pass `lint({ next: true })` in a Next.js app to add the Next.js rules, or `lint({ tanstack: true })` for TanStack.
 
+Pass `lint({ typeAware: true })` to type-check and turn on the rules that need type information, like `no-floating-promises`. If you don't use Vite+, install `oxlint-tsgolint` too.
+
+If your components come from a package, name it in `designSystem`. Otherwise, restyling them isn't reported:
+
+```ts
+lint({
+  designSystem: {
+    componentImports: ["^@acme/ui(/|$)"],
+    themeImports: ["^@acme/ui/"],
+  },
+});
+```
+
 ```ts
 // oxfmt.config.ts
 import { fmt } from "@mikeploythai/style-guide/oxfmt";
