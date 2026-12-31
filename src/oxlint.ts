@@ -7,7 +7,7 @@ import core from "ultracite/oxlint/core";
 import { jsPluginSettings, selectJsPlugins } from "ultracite/oxlint/js-plugins";
 import nextJs from "ultracite/oxlint/next";
 import react from "ultracite/oxlint/react";
-import shadcn from "ultracite/oxlint/shadcn";
+import shadcnRules from "ultracite/oxlint/shadcn";
 import tanstackRules from "ultracite/oxlint/tanstack";
 import tanstackJsPlugins from "ultracite/oxlint/tanstack/js-plugins";
 
@@ -66,7 +66,7 @@ const withOwnJsPlugins = <T extends OxlintConfig>(preset: T): T => ({
 const reactDoctor = withOwnJsPlugins(selectJsPlugins(["react-doctor"]));
 
 /** `@shadcn/lint` settings, for components and tokens that live in a package. */
-interface DesignSystemSettings {
+interface ShadcnSettings {
   /** Import prefixes of your own components, e.g. `@/ds`. */
   ui?: string | string[];
   /** Regex patterns of packages whose components shouldn't be restyled. */
@@ -88,7 +88,7 @@ interface LintOptions {
   tanstack?: boolean;
   /** Turns on rules that need type information, and type checking. */
   typeAware?: boolean;
-  designSystem?: DesignSystemSettings;
+  shadcn?: ShadcnSettings;
 }
 
 type LintConfig = OxlintConfig & {
@@ -100,7 +100,7 @@ const lint = ({
   next = false,
   tanstack = false,
   typeAware = false,
-  designSystem,
+  shadcn,
 }: LintOptions = {}): LintConfig => ({
   extends: [
     core,
@@ -108,12 +108,12 @@ const lint = ({
     ...(next ? [nextJs] : []),
     reactDoctor,
     antiSlop,
-    withOwnJsPlugins(shadcn),
+    withOwnJsPlugins(shadcnRules),
     ...(tanstack ? [tanstackRules, withOwnJsPlugins(tanstackJsPlugins)] : []),
   ],
   ignorePatterns: core.ignorePatterns,
   // Oxlint only reads settings and options from the root config.
-  settings: { ...jsPluginSettings, shadcn: designSystem },
+  settings: { ...jsPluginSettings, shadcn },
   options: { typeAware, typeCheck: typeAware },
   jsPlugins: [
     {
