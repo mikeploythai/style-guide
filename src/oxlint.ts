@@ -7,7 +7,7 @@ import core from "ultracite/oxlint/core";
 import { jsPluginSettings, selectJsPlugins } from "ultracite/oxlint/js-plugins";
 import nextJs from "ultracite/oxlint/next";
 import react from "ultracite/oxlint/react";
-import shadcn from "ultracite/oxlint/shadcn";
+import shadcnRules from "ultracite/oxlint/shadcn";
 import tanstackRules from "ultracite/oxlint/tanstack";
 import tanstackJsPlugins from "ultracite/oxlint/tanstack/js-plugins";
 
@@ -65,9 +65,30 @@ const withOwnJsPlugins = <T extends OxlintConfig>(preset: T): T => ({
 
 const reactDoctor = withOwnJsPlugins(selectJsPlugins(["react-doctor"]));
 
+/** `@shadcn/lint` settings, for components and tokens that live in a package. */
+interface ShadcnSettings {
+  /** Import prefixes of your own components, e.g. `@/ds`. */
+  ui?: string | string[];
+  /** Regex patterns of packages whose components shouldn't be restyled. */
+  componentImports?: string | string[];
+  /** Regex patterns of component imports to skip. */
+  ignoreImports?: string | string[];
+  /** Regex patterns of stylesheets whose tokens count as your theme. */
+  themeImports?: string | string[];
+  /** Extra functions that merge class names, besides `cn`, `clsx`, etc. */
+  mergeFunctions?: string | string[];
+  /** Extra functions that define variants, besides `cva` and `tv`. */
+  variantFunctions?: string | string[];
+  /** Text appended to every design system error. */
+  note?: string;
+}
+
 interface LintOptions {
   next?: boolean;
   tanstack?: boolean;
+  /** Turns on rules that need type information, and type checking. */
+  typeAware?: boolean;
+  shadcn?: ShadcnSettings;
 }
 
 type LintConfig = OxlintConfig & {
@@ -78,6 +99,8 @@ type LintConfig = OxlintConfig & {
 const lint = ({
   next = false,
   tanstack = false,
+  typeAware = false,
+  shadcn,
 }: LintOptions = {}): LintConfig => ({
   extends: [
     core,
@@ -85,11 +108,13 @@ const lint = ({
     ...(next ? [nextJs] : []),
     reactDoctor,
     antiSlop,
-    withOwnJsPlugins(shadcn),
+    withOwnJsPlugins(shadcnRules),
     ...(tanstack ? [tanstackRules, withOwnJsPlugins(tanstackJsPlugins)] : []),
   ],
   ignorePatterns: core.ignorePatterns,
-  settings: jsPluginSettings,
+  // Oxlint only reads settings and options from the root config.
+  settings: { ...jsPluginSettings, shadcn },
+  options: { typeAware, typeCheck: typeAware },
   jsPlugins: [
     {
       name: "mikeploythai",
